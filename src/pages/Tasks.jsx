@@ -1,4 +1,29 @@
+import { useEffect, useState } from 'react'
+
 export default function Tasks() {
+  const [tasks, setTasks] = useState([])
+
+  useEffect(() => {
+    // Lynq will detect these API calls
+    fetch('/api/tasks').then(r => r.json()).then(data => setTasks(data))
+  }, [])
+
+  const handleCreateTask = (e) => {
+    e.preventDefault()
+    fetch('/api/tasks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: '', description: '' })
+    }).then(r => r.json()).then(() => {
+      fetch('/api/tasks').then(r => r.json()).then(data => setTasks(data))
+    })
+  }
+
+  const handleDeleteTask = (taskId) => {
+    fetch(`/api/tasks/${taskId}`, { method: 'DELETE' })
+      .then(() => fetch('/api/tasks').then(r => r.json()).then(data => setTasks(data)))
+  }
+
   return (
     <div className="page">
       <h1>Tasks</h1>

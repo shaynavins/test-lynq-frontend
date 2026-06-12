@@ -1,4 +1,28 @@
+import { useEffect, useState } from 'react'
+
 export default function Users() {
+  const [users, setUsers] = useState([])
+
+  useEffect(() => {
+    // Lynq will detect these API calls
+    fetch('/api/users').then(r => r.json()).then(data => setUsers(data))
+  }, [])
+
+  const handleInviteUser = () => {
+    fetch('/api/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: '', name: '' })
+    }).then(r => r.json()).then(() => {
+      fetch('/api/users').then(r => r.json()).then(data => setUsers(data))
+    })
+  }
+
+  const handleDeleteUser = (userId) => {
+    fetch(`/api/users/${userId}`, { method: 'DELETE' })
+      .then(() => fetch('/api/users').then(r => r.json()).then(data => setUsers(data)))
+  }
+
   return (
     <div className="page">
       <h1>Users</h1>
